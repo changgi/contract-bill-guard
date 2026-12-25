@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>청구 대조관 — Contract Bill Guard</title>
+<meta name="description" content="계약·약속 조건과 실제 청구서·명세서·인보이스를 대조해 과다청구·할인 누락·미합의 항목·자동갱신 함정만 근거와 함께 알리고, 나머지는 조용히 통과시키는 청구 대조 에이전트." />
+<meta name="theme-color" content="#12100d" />
+<link rel="canonical" href="https://changgi.github.io/contract-bill-guard/" />
+<meta property="og:title" content="청구 대조관 — Contract Bill Guard" />
+<meta property="og:description" content="약속한 조건과 다른 청구만 짚어 알립니다. 거절 이유는 규칙이 되고, 과거 32개 청구서로 회귀시험을 통과해야만 활성화됩니다." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://changgi.github.io/contract-bill-guard/" />
+<meta property="og:image" content="https://changgi.github.io/contract-bill-guard/docs/screenshots/og-cover.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="청구 대조관 — Contract Bill Guard" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="청구 대조관 — Contract Bill Guard" />
+<meta name="twitter:description" content="계약 조건과 실제 청구서를 대조해 과다청구·할인 누락·미합의 항목·자동갱신 함정만 알림. 나머지는 조용히 통과. 거절은 규칙이 되고 회귀시험을 통과해야 살아남습니다." />
+<meta name="twitter:image" content="https://changgi.github.io/contract-bill-guard/docs/screenshots/og-cover.png" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e08a4f'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='19' fill='%231a1008'%3EB%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="./app/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="#triage" aria-label="청구 대조관 홈">
+      <span class="mark" aria-hidden="true">B</span>
+      <span class="name">청구 대조관</span>
+      <span class="sub">Contract Bill Guard</span>
+    </a>
+    <nav class="nav" aria-label="화면 이동">
+      <a href="#triage" data-view-link="triage">대조</a>
+      <a href="#replay" data-view-link="replay">재생</a>
+      <a href="#rules" data-view-link="rules">규칙</a>
+      <a href="#benchmark" data-view-link="benchmark">벤치마크</a>
+      <a href="#how" data-view-link="how">작동 방식</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ── 대조 ── -->
+  <section class="view" id="view-triage" aria-labelledby="h-triage">
+    <div class="hero">
+      <div>
+        <span class="eyebrow">타산지석 4호 · 청구 대조 에이전트</span>
+        <h1 id="h-triage">약속한 조건과 다른 청구만 짚어 알립니다</h1>
+        <p class="lede">계약서·견적서의 <b>단가·할인·수량·무료기간·자동갱신·위약금</b> 약속과 실제 청구서·명세서를 대조해 <b>과다청구·할인 누락·미합의 항목</b>만 근거와 이의제기 초안으로 올립니다. 계약과 같은 청구는 이유와 함께 <b>조용히 통과</b>시키고, 소액 반올림·환율 차처럼 판단이 갈리는 건 사람에게 묻습니다.</p>
+      </div>
+      <div class="stat-strip" id="hero-stats" aria-label="벤치마크 요약"></div>
+    </div>
+
+    <div class="workbench">
+      <aside>
+        <div class="panel-head tight">
+          <h2 class="h-sm">청구서 목록</h2>
+          <span class="note" id="scenario-count-note">32개</span>
+        </div>
+        <div class="scenario-list" id="scenario-list" role="group" aria-label="청구서 목록"></div>
+      </aside>
+
+      <div>
+        <div class="panel" id="scenario-panel">
+          <div class="panel-head">
+            <div>
+              <h2 id="sc-title" class="h-md">청구서를 고르세요</h2>
+              <div class="note" id="sc-meta"></div>
+            </div>
+            <div class="actions" style="margin-top: 0">
+              <button class="btn accent" id="run-btn" type="button">청구서 대조 실행</button>
+              <button class="btn ghost" id="reset-state-btn" type="button" title="브라우저에 저장한 학습 규칙과 결정을 지우고 처음 상태로">학습 초기화</button>
+            </div>
+          </div>
+          <div id="sc-contract"></div>
+          <div id="sc-lines"></div>
+        </div>
+
+        <div id="result-root" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── 재생 ── -->
+  <section class="view" id="view-replay" aria-labelledby="h-replay" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">실행 기록 · Trace</span>
+        <h2 id="h-replay" class="h-lg">판단 과정을 한 단계씩 재생합니다</h2>
+        <p class="hint" id="replay-scenario-note"></p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="replay-play" type="button">재생</button>
+        <button class="btn" id="replay-prev" type="button">이전</button>
+        <button class="btn" id="replay-next" type="button">다음</button>
+      </div>
+    </div>
+    <div class="replay-wrap">
+      <div class="timeline">
+        <div class="replay-controls">
+          <input class="scrub" id="replay-scrub" type="range" min="0" max="8" value="0" aria-label="단계 위치" />
+          <span class="tl-ms" id="replay-pos">1 / 9</span>
+        </div>
+        <div id="timeline-list" role="list"></div>
+      </div>
+      <div class="replay-stage" id="replay-stage"></div>
+    </div>
+  </section>
+
+  <!-- ── 규칙 ── -->
+  <section class="view" id="view-rules" aria-labelledby="h-rules" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">거절 이유 → 규칙 → 회귀시험</span>
+        <h2 id="h-rules" class="h-lg">거절은 규칙이 되고, 회귀시험을 통과해야 살아남습니다</h2>
+        <p class="hint">알림을 거절하면 구조화된 규칙 후보가 만들어집니다. 과거 벤치마크 32개 청구서 전체에 다시 돌려 <b>오탐은 줄고 미탐은 0건</b>일 때만 활성화합니다. 진짜 과다청구·할인 누락 같은 정답 이슈를 놓치는 거절은 차단됩니다.</p>
+      </div>
+      <div class="actions">
+        <button class="btn ghost" id="rules-reset-btn" type="button">학습 초기화</button>
+      </div>
+    </div>
+    <div class="section-title">활성 규칙 <span class="count" id="active-count"></span></div>
+    <div id="active-rules"></div>
+    <div class="section-title">차단된 후보 <span class="count" id="blocked-count"></span></div>
+    <div id="blocked-rules"></div>
+    <div class="section-title">학습 기록 <span class="count">스크립트 에피소드 3건</span></div>
+    <div id="learning-log"></div>
+    <div class="section-title">사람의 결정 기록 <span class="count" id="decision-count"></span></div>
+    <div id="decision-log"></div>
+  </section>
+
+  <!-- ── 벤치마크 ── -->
+  <section class="view" id="view-benchmark" aria-labelledby="h-benchmark" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">단순 규칙 Baseline 대비 실측</span>
+        <h2 id="h-benchmark" class="h-lg">합계 금액만 보는 봇과 무엇이 다른가</h2>
+        <p class="hint" id="bench-note"></p>
+      </div>
+    </div>
+    <div id="bench-root"></div>
+  </section>
+
+  <!-- ── 작동 방식 ── -->
+  <section class="view" id="view-how" aria-labelledby="h-how" hidden>
+    <div class="panel-head mb-20">
+      <div>
+        <span class="eyebrow">5대 필승 구조</span>
+        <h2 id="h-how" class="h-lg">한 가지 수고만 덜어 줍니다</h2>
+        <p class="hint">“청구서가 계약서대로인지 한 줄씩 눈으로 맞대 보다가, 몇 천 원 더 나온 줄을 못 보고 그냥 낸다” — 이 한 가지 고통만 겨냥합니다.</p>
+      </div>
+    </div>
+    <div class="steps">
+      <div class="step-card"><span class="n">01</span><h3>고통 1점</h3><p>계약·약속 조건과 실제 청구서의 차이 중 지금 짚어야 할 과다청구·할인 누락·미합의 항목·자동갱신 함정만 알림. 자동 결제 차단·분쟁 메일 자동 발송·법무 자문은 하지 않습니다.</p></div>
+      <div class="step-card"><span class="n">02</span><h3>Quiet vs Alert + HITL</h3><p>계약 일치·할인 정상 적용·사전 승인 추가분·무료 기간 0원·일할 정산·부가세 표기 차이는 조용히 통과. 과다청구·할인 누락·미합의·무료기간 과금·자동갱신 임박·이중·위약금은 이의제기 초안과 함께 사람에게 승인/거절을 묻습니다.</p></div>
+      <div class="step-card"><span class="n">03</span><h3>거절 → 규칙 → 회귀시험</h3><p>거절 사유를 규칙 후보로 만들고, 과거 32개 청구서 전체로 미탐 0건·오탐 감소를 확인한 뒤에만 활성화합니다.</p></div>
+      <div class="step-card"><span class="n">04</span><h3>Baseline 실측 비교</h3><p>청구서 합계와 계약서 정가 합계만 맞대는 기준선과 같은 코퍼스에서 정밀도·재현율·F1·오알람률(불필요한 알림률)·지연을 7회 반복 측정했습니다.</p></div>
+      <div class="step-card"><span class="n">05</span><h3>Trace + Replay</h3><p>청구서 정규화부터 HITL 승인 요청까지 9단계 상태 머신 전이와 도구 호출을 타임라인으로 재생합니다.</p></div>
+    </div>
+    <div class="two-col" style="margin-top: 20px">
+      <div class="panel">
+        <h2 style="font-size: 20px; margin-bottom: 12px">판단 파이프라인 9단계 (상태 머신)</h2>
+        <ul class="kv">
+          <li><span class="k">1 normalize_billing</span><span>청구서·계약 정규화 — 거래처·청구번호·라인·공급가·부가세·합계 검산 (ingested → normalized)</span></li>
+          <li><span class="k">2 parse_contract_terms</span><span>계약 조건 파싱 — 약속 항목·할인·무료기간·사전 승인 추가분·자동갱신·위약금 조항</span></li>
+          <li><span class="k">3 match_lines</span><span>청구 라인 ↔ 계약 항목 매칭 (같은 이름) · 사전 승인·위약금·계약 밖 구분</span></li>
+          <li><span class="k">4 extract_signals</span><span>단가 초과·수량 초과·할인 누락·미합의·무료기간·이중·위약금·일할·승인 추가·자동갱신 임박 신호 추출</span></li>
+          <li><span class="k">5 assess_amounts</span><span>기대 금액 대비 차액과 심각도 평가</span></li>
+          <li><span class="k">6 match_runbook</span><span>런북 Q1–Q6(조용히 통과) · W1–W7(알림) · G1(판단 갈림) 매칭</span></li>
+          <li><span class="k">7 classify_charge</span><span>Quiet(조용히 통과) vs Alert(알림) vs 판단 갈림 분류</span></li>
+          <li><span class="k">8 apply_policy</span><span>학습 규칙으로 알림을 조용히 통과로 내리기</span></li>
+          <li><span class="k">9 escalate_hitl</span><span>남은 알림을 이의제기 메일 초안과 함께 사람 승인 요청(HITL)으로 올리기</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2 style="font-size: 20px; margin-bottom: 12px">읽는 법 · 한계</h2>
+        <ul class="kv">
+          <li><span class="k">조용히 통과</span><span>단가·수량·금액이 계약과 일치, 약속한 할인 정상 적용, 사전 승인된 추가분, 무료 기간 정상 0원, 약정 내 일할 정산, 부가세 표기 차이(합계 검산 일치)</span></li>
+          <li><span class="k">알림</span><span>단가·수량 초과, 약속된 할인 누락, 미합의 추가 항목·수수료, 무료 기간 중 과금, 자동갱신 철회 임박(5일 안), 이중 청구, 약정 외 위약금</span></li>
+          <li><span class="k">판단 갈림</span><span>소액 반올림·환율 차, 명시 안 된 부대비용, 모호한 실비 항목 — 런북 밖이라 지우지 않고 사람에게 묻습니다. 거절하면 규칙이 됩니다.</span></li>
+          <li><span class="k">의도적으로 안 하는 것</span><span>자동 결제 차단·분쟁 메일 자동 발송·법무 자문 단정. 대조 결과와 이의제기 초안만 보고하고, 발송과 결정은 사람이 승인합니다.</span></li>
+          <li><span class="k">한계</span><span>규칙 기반이라 구조화된 계약 조건(단가·수량·할인·무료기간·자동갱신·위약금)에 없는 의미 판단(약관 문구 해석 등)은 잡지 못합니다. 모든 판단은 결정적으로 재현되고 외부 LLM을 부르지 않습니다.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <span>청구 대조관 · Contract Bill Guard — 2026 LangChain Personal Agent Hackathon 타산지석 4호. 브라우저 안에서 결정적으로 실행됩니다(서버·외부 호출 없음).</span>
+    <span><a href="https://github.com/changgi/contract-bill-guard">GitHub</a> · <a href="./BENCHMARK_REPORT.md">BENCHMARK_REPORT.md</a></span>
+  </div>
+</footer>
+
+<script type="module" src="./app/app.js"></script>
+</body>
+</html>

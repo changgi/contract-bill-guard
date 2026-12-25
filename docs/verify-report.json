@@ -1,0 +1,116 @@
+{
+  "schema": "verify-report.v1",
+  "project": "/workspace/repos/contract-bill-guard",
+  "name": "contract-bill-guard",
+  "stack": "other",
+  "started_at": "2026-12-25T18:54:25",
+  "build": [
+    {
+      "command": "node --check engine/triage.js && node --check engine/policy.js && node --check engine/baseline.js && node --check app/app.js && node --check server/server.mjs",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "",
+      "seconds": 0.101,
+      "timed_out": false,
+      "ok": true
+    }
+  ],
+  "launch": {
+    "command": "HOST=127.0.0.1 PORT=8787 node server/server.mjs",
+    "health_url": "http://127.0.0.1:8787/api/health",
+    "ready": true,
+    "ready_ms": 214,
+    "last_error": null
+  },
+  "checks": [
+    {
+      "command": "curl -s http://127.0.0.1:8787/api/health",
+      "exit_code": 0,
+      "stdout": "{\"ok\":true,\"service\":\"contract-bill-guard\",\"version\":\"1.0.0\",\"scenarios\":32,\"activeRules\":2}",
+      "stderr": "",
+      "seconds": 0.021,
+      "timed_out": false,
+      "name": "health-ok",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8787/",
+      "exit_code": 0,
+      "stdout": "200",
+      "stderr": "",
+      "seconds": 0.009,
+      "timed_out": false,
+      "name": "index-200",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:8787/app/app.js",
+      "exit_code": 0,
+      "stdout": "200",
+      "stderr": "",
+      "seconds": 0.008,
+      "timed_out": false,
+      "name": "app-js-200",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "curl -s http://127.0.0.1:8787/api/scenarios | head -c 40",
+      "exit_code": 0,
+      "stdout": "{\"count\":32,\"scenarios\":[{\"id\":\"B01\",\"ti",
+      "stderr": "",
+      "seconds": 0.009,
+      "timed_out": false,
+      "name": "scenarios-api",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "npm test",
+      "exit_code": 0,
+      "stdout": "uration_ms: 5.739984\n  ...\n# Subtest: POST /api/compare — 에이전트 vs Baseline 같은 청구서 채점\nok 29 - POST /api/compare — 에이전트 vs Baseline 같은 청구서 채점\n  ---\n  duration_ms: 2.699542\n  ...\n# Subtest: HITL — 승인하면 결정 기록이 남는다\nok 30 - HITL — 승인하면 결정 기록이 남는다\n  ---\n  duration_ms: 5.597234\n  ...\n# Subtest: HITL — 거절하면 규칙 후보와 회귀시험 결과를 돌려주고, 통과한 것만 활성화\nok 31 - HITL — 거절하면 규칙 후보와 회귀시험 결과를 돌려주고, 통과한 것만 활성화\n  ---\n  duration_ms: 15.122401\n  ...\n# Subtest: POST /api/reset — 학습 초기 상태(활성 2 · 차단 1)로 되돌린다\nok 32 - POST /api/reset — 학습 초기 상태(활성 2 · 차단 1)로 되돌린다\n  ---\n  duration_ms: 13.75632\n  ...\n# Subtest: RUNBOOK — 조용히 통과 Q1–Q6 · 알림 W1–W7 · 판단 갈림 G1 (14종)\nok 33 - RUNBOOK — 조용히 통과 Q1–Q6 · 알림 W1–W7 · 판단 갈림 G1 (14종)\n  ---\n  duration_ms: 1.311141\n  ...\n# Subtest: 파이프라인 — trace 9단계 도구 호출이 순서대로 남는다\nok 34 - 파이프라인 — trace 9단계 도구 호출이 순서대로 남는다\n  ---\n  duration_ms: 14.897781\n  ...\n# Subtest: 상태 머신 — 알림은 alert_pending, 조용히 통과는 closed 로 끝난다\nok 35 - 상태 머신 — 알림은 alert_pending, 조용히 통과는 closed 로 끝난다\n  ---\n  duration_ms: 0.668911\n  ...\n# Subtest: B30 복합 — 할인 누락(L1) + 단가 초과(L2) 알림, 일치(L3)·사전 승인(L4) 조용히 통과\nok 36 - B30 복합 — 할인 누락(L1) + 단가 초과(L2) 알림, 일치(L3)·사전 승인(L4) 조용히 통과\n  ---\n  duration_ms: 0.76422\n  ...\n# Subtest: B01 단가 초과 — L1 단가 15,000 vs 계약 12,000, 6,000원 초과\nok 37 - B01 단가 초과 — L1 단가 15,000 vs 계약 12,000, 6,000원 초과\n  ---\n  duration_ms: 0.414601\n  ...\n# Subtest: B02 수량 초과 — 문자 발송 1,500건 vs 계약 1,000건\nok 38 - B02 수량 초과 — 문자 발송 1,500건 vs 계약 1,000건\n  ---\n  duration_ms: 0.26868\n  ...\n# Subtest: B06 할인 누락 — 연간 계약 10% : 24,000원 청구, 약속 21,600원\nok 39 - B06 할인 누락 — 연간 계약 10% : 24,000원 청구, 약속 21,600원\n  ---\n  duration_ms: 0.48268\n  ...\n# Subtest: B11 미합의 추가 항목 — 계약서에 없는 데이터 이전 수수료 30,000원\nok 40 - B11 미합의 추가 항목 — 계약서에 없는 데이터 이전 수수료 30,000원\n  ---\n  duration_ms: 0.30113\n  ...\n# Subtest: B16 자동갱신 — 철회 마감 D-1 알림이 L1 에 붙는다\nok 41 - B16 자동갱신 — 철회 마감 D-1 알림이 L1 에 붙는다\n  ---\n  duration_ms: 0.430661\n  ...\n# Subtest: B18 무료 기간 중 과금 — freeUntil 2026-12 인데 45,000원 청구\nok 42 - B18 무료 기간 중 과금 — freeUntil 2026-12 인데 45,000원 청구\n  ---\n  duration_ms: 0.4516\n  ...\n# Subtest: B19 이중 청구 — 같은 이름 L3 이 L2 뒤에 또 청구\nok 43 - B19 이중 청구 — 같은 이름 L3 이 L2 뒤에 또 청구\n  ---\n  duration_ms: 0.26373\n  ...\n# Subtest: B20 약정 외 위약금 — 계약서에 위약금 조항이 없음\nok 44 - B20 약정 외 위약금 — 계약서에 위약금 조항이 없음\n  ---\n  duration_ms: 0.228721\n  ...\n# Subtest: 조용히 통과 — B21 일치 · B22 할인 적용 · B23 승인 추가 · B24 무료 0원 · B25 일할 · B26 부가세 표기\nok 45 - 조용히 통과 — B21 일치 · B22 할인 적용 · B23 승인 추가 · B24 무료 0원 · B25 일할 · B26 부가세 표기\n  ---\n  duration_ms: 2.073561\n  ...\n# Subtest: 판단 갈림 — B27 반올림·환율 3건 · B28 부대비용 2건 · B29 부대비용 1 + 모호한 실비 1\nok 46 - 판단 갈림 — B27 반올림·환율 3건 · B28 부대비용 2건 · B29 부대비용 1 + 모호한 실비 1\n  ---\n  duration_ms: 0.45309\n  ...\n# Subtest: 학습 규칙 — rounding_fx 규칙이 B27 의 세 라인을 조용히 통과로 내린다\nok 47 - 학습 규칙 — rounding_fx 규칙이 B27 의 세 라인을 조용히 통과로 내린다\n  ---\n  duration_ms: 0.382831\n  ...\n# Subtest: ruleMatches — exact 규칙은 그 청구서·그 라인 한 건에만\nok 48 - ruleMatches — exact 규칙은 그 청구서·그 라인 한 건에만\n  ---\n  duration_ms: 0.26166\n  ...\n# Subtest: deriveSignals — B25 일할 정산 신호는 prorated 이고 기대 금액보다 적다\nok 49 - deriveSignals — B25 일할 정산 신호는 prorated 이고 기대 금액보다 적다\n  ---\n  duration_ms: 0.11306\n  ...\n# Subtest: classifyLine — 계약 항목 밖 라인은 미합의 추가 항목(W3)\nok 50 - classifyLine — 계약 항목 밖 라인은 미합의 추가 항목(W3)\n  ---\n  duration_ms: 0.08719\n  ...\n# Subtest: 이의제기 초안 — 알림 카드마다 계약번호·청구번호·금액이 담긴 초안이 붙는다\nok 51 - 이의제기 초안 — 알림 카드마다 계약번호·청구번호·금액이 담긴 초안이 붙는다\n  ---\n  duration_ms: 0.24201\n  ...\n# Subtest: buildDraft — 자동갱신 알림은 해지 의사 회신 초안이 된다\nok 52 - buildDraft — 자동갱신 알림은 해지 의사 회신 초안이 된다\n  ---\n  duration_ms: 0.18929\n  ...\n# Subtest: adhoc 입력 — 시나리오 없이 계약+청구서를 직접 넣어도 대조한다\nok 53 - adhoc 입력 — 시나리오 없이 계약+청구서를 직접 넣어도 대조한다\n  ---\n  duration_ms: 0.224391\n  ...\n# Subtest: 코퍼스 — 32개 청구서 · 라인 128 · 정답 26건이 각각 다른 라인\nok 54 - 코퍼스 — 32개 청구서 · 라인 128 · 정답 26건이 각각 다른 라인\n  ---\n  duration_ms: 0.24017\n  ...\n# Subtest: 기본 규칙만으로 정답 26건을 모두 잡고 남은 알림은 판단 갈림 7건뿐\nok 55 - 기본 규칙만으로 정답 26건을 모두 잡고 남은 알림은 판단 갈림 7건뿐\n  ---\n  duration_ms: 3.386062\n  ...\n1..55\n# tests 55\n# suites 0\n# pass 55\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 321.96979\n",
+      "stderr": "",
+      "seconds": 0.92,
+      "timed_out": false,
+      "name": "unit-tests",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "node scripts/benchmark.mjs --gate --no-write",
+      "exit_code": 0,
+      "stdout": "\nbenchmark repeat 7 (--no-write: reports/ 그대로)\nPASS  agentLearned recall == 1\nPASS  agentLearned precision >= 0.95\nPASS  agentLearned F1 > baseline F1 + 0.25\nPASS  agentLearned F1 > agentBase F1 (학습 효과)\nPASS  baseline has misses (baseline < agent)\nPASS  learning: 2 accepted, 1 blocked\n",
+      "stderr": "",
+      "seconds": 0.092,
+      "timed_out": false,
+      "name": "benchmark-gate",
+      "ok": true,
+      "why": "ok"
+    },
+    {
+      "command": "python3 scripts/verify_doc_sync.py --gate",
+      "exit_code": 0,
+      "stdout": "문서-수치 대조: 55/55 통과 · 어긋남 0\n",
+      "stderr": "",
+      "seconds": 0.045,
+      "timed_out": false,
+      "name": "doc-sync",
+      "ok": true,
+      "why": "ok"
+    }
+  ],
+  "budgets": {
+    "ready_ms": {
+      "limit": 1500,
+      "measured": 214,
+      "ok": true
+    }
+  },
+  "unmeasured_budgets": [
+    "ci_p90_minutes"
+  ],
+  "verdict": "PASS",
+  "seconds": 1.42
+}
