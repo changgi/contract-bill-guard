@@ -70,7 +70,7 @@ E2E 가 실제 Chromium 으로 같은 흐름을 몰았다: B29 모호한 실비 
 ## 6. Google Drive 백업
 
 - `peacle`(폴더 `17Bdq5_KlIoiXu69X8JAibyOWtTWMZ8dL`) 아래 `2026_타산지석4호_contract-bill-guard_20261225` 폴더(폴더 `1O4NU89viTHU4am-xOwqXsBiASo3_lBKi`, https://drive.google.com/drive/folders/1O4NU89viTHU4am-xOwqXsBiASo3_lBKi).
-- 업로드 12파일: `contract-bill-guard_20261225.zip`(저장소 원문 52파일 + 스크린샷 + 실측, 3,892,520 B), `BENCHMARK_REPORT.md`, `EVIDENCE.md`, `README.md`, `benchmark.json`, 대표 스크린샷 7장(01·02·04·05·06·08·og-cover).
+- 업로드 12파일: `contract-bill-guard_20261225.zip`(저장소 원문 52파일 + 스크린샷 + 실측, 약 3.9MB), `BENCHMARK_REPORT.md`, `EVIDENCE.md`, `README.md`, `benchmark.json`, 대표 스크린샷 7장(01·02·04·05·06·08·og-cover).
 
 ## 7. 확인하지 못한 것 · 경계
 
