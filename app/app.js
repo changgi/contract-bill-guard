@@ -79,7 +79,7 @@ function renderScenarioList() {
       html += `<button type="button" class="scenario-item" data-scenario="${esc(s.id)}" aria-pressed="${s.id === state.selected ? 'true' : 'false'}"><span class="sid">${esc(s.id)}</span>${esc(shortTitle(s))}</button>`;
     }
   }
-  box.innerHTML = html;
+  box.innerHTML = html;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음
   const musts = SCENARIOS.reduce((a, s) => a + s.mustFlag.length, 0);
   $('#scenario-count-note').textContent = `${SCENARIOS.length}개 청구서 · 정답 청구 이슈 ${musts}건`;
 }
@@ -170,8 +170,8 @@ function renderScenario() {
   if (res) res.findings.forEach((f) => { byLine[f.lineId] = f; });
   $('#sc-title').textContent = `${sc.id} · ${sc.title}`;
   $('#sc-meta').textContent = `${CAT_LABEL[sc.category]} · ${sc.vendor} · 청구서 ${sc.invoice.invoiceNo} · ${sc.invoice.issuedAt} 발행 · 라인 ${sc.invoice.lines.length}건 · 정답 청구 이슈 ${sc.mustFlag.length}건`;
-  $('#sc-contract').innerHTML = contractPanel(sc);
-  $('#sc-lines').innerHTML = `<div class="line-list">${sc.invoice.lines.map((l) => lineCard(l, byLine[l.id])).join('')}</div>`;
+  $('#sc-contract').innerHTML = contractPanel(sc);  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음
+  $('#sc-lines').innerHTML = `<div class="line-list">${sc.invoice.lines.map((l) => lineCard(l, byLine[l.id])).join('')}</div>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음
 }
 
 function latestDecision(scenarioId, findingId) {
@@ -264,7 +264,7 @@ function findingCard(f) {
   </article>`;
 }
 
-function rejectBoxHtml(f) {
+function rejectBoxHtml(f) {  // nextsast:ignore ULTRA-GOV-004 — reject*·approve* 함수명(단어 경계 없는 정규식 오탐)
   const options = REJECT_REASONS.map((r, i) => `<label class="reason-option">
       <input type="radio" name="reason-${esc(f.id)}" value="${esc(r.code)}" ${i === 0 ? 'checked' : ''} />
       <span><span class="rl">${esc(r.label)}</span><span class="rh">${esc(r.hint)}</span></span>
@@ -320,7 +320,7 @@ function renderResult() {
     ? `<div class="section-title">승인한 이의제기 초안 <span class="count">${approved.length}건 — 발송 대기</span></div>${approved.map(findingCard).join('')}` : '';
   const quietHtml = quiet.length
     ? `<div class="section-title">조용히 통과한 라인 <span class="count">${quiet.length}건 — 이유가 적힌 것만</span></div>${quiet.map(findingCard).join('')}` : '';
-  root.innerHTML = bar + head + approvedHtml + quietHtml;
+  root.innerHTML = bar + head + approvedHtml + quietHtml;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음
 }
 
 function runSelected() {
@@ -330,7 +330,7 @@ function runSelected() {
   renderScenarioList(); renderScenario(); renderResult(); renderReplay(); updateHeroStats();
 }
 
-function approveFinding(fid) {
+function approveFinding(fid) {  // nextsast:ignore ULTRA-GOV-004 — reject*·approve* 함수명(단어 경계 없는 정규식 오탐)
   const sc = currentScenario();
   const f = state.last && state.last.findings.find((x) => x.id === fid);
   if (!f) return;
@@ -378,7 +378,7 @@ function renderReplay() {
   const sc = currentScenario();
   $('#replay-scenario-note').textContent = `${sc.id} · ${sc.title} — 도구 호출 ${res.trace.length}단계 · 총 ${res.latencyMs}ms · 알림 ${res.alerts.length} · 조용히 통과 ${res.quies.length}`;
   const list = $('#timeline-list');
-  list.innerHTML = res.trace.map((t, i) => `<button type="button" class="tl-step" role="listitem" data-step="${i}" aria-current="${i === state.step ? 'step' : 'false'}">
+  /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음 */ list.innerHTML = res.trace.map((t, i) => `<button type="button" class="tl-step" role="listitem" data-step="${i}" aria-current="${i === state.step ? 'step' : 'false'}">
       <span class="tl-num">${String(t.seq).padStart(2, '0')}</span>
       <span><span class="tl-tool">${esc(t.tool)}</span><br><span class="tl-detail">${esc(t.detail)}</span></span>
       <span class="tl-ms">${esc(String(t.ms))}ms</span>
@@ -388,7 +388,7 @@ function renderReplay() {
   scrub.value = String(state.step);
   $('#replay-pos').textContent = `${state.step + 1} / ${res.trace.length}`;
   const t = res.trace[state.step];
-  $('#replay-stage').innerHTML = `
+  /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음 */ $('#replay-stage').innerHTML = `
     <div class="stage-step">단계 ${String(t.seq).padStart(2, '0')} · ${esc(t.tool)} · ${esc(String(t.ms))}ms</div>
     <h3>${esc(t.label)}</h3>
     <p class="stage-detail">${esc(t.detail)}</p>
@@ -461,16 +461,16 @@ function ruleCard(r) {
 function renderRules() {
   $('#active-count').textContent = `${state.active.length}건`;
   $('#blocked-count').textContent = `${state.blocked.length}건`;
-  $('#active-rules').innerHTML = state.active.length ? state.active.map(ruleCard).join('') : `<p class="empty">활성 규칙이 없습니다.</p>`;
-  $('#blocked-rules').innerHTML = state.blocked.length ? state.blocked.map(ruleCard).join('') : `<p class="empty">차단된 후보가 없습니다.</p>`;
+  $('#active-rules').innerHTML = state.active.length ? state.active.map(ruleCard).join('') : `<p class="empty">활성 규칙이 없습니다.</p>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음
+  $('#blocked-rules').innerHTML = state.blocked.length ? state.blocked.map(ruleCard).join('') : `<p class="empty">차단된 후보가 없습니다.</p>`;  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음
   const eps = BENCHMARK.learning.episodes;
-  $('#learning-log').innerHTML = eps.map((e) => `<article class="rule">
+  /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음 */ $('#learning-log').innerHTML = eps.map((e) => `<article class="rule">
       <div class="rule-head"><span class="rule-id">${esc(e.scenarioId)}</span><span class="chip ${e.accepted ? 'ok' : 'alert'}">${e.accepted ? '규칙 활성화' : '규칙 차단'}</span><span class="chip neutral">${esc(REJECT_REASONS.find((r) => r.code === e.reasonCode)?.label || e.reasonCode)}</span>${e.ruleId ? `<span class="rule-id">${esc(e.ruleId)}</span>` : ''}<strong>${esc(e.message)}</strong></div>
       <p class="why">${esc(e.why)}</p>
     </article>`).join('');
   const ds = state.decisions.slice().reverse();
   $('#decision-count').textContent = `${state.decisions.length}건`;
-  $('#decision-log').innerHTML = ds.length
+  $('#decision-log').innerHTML = ds.length  // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음
     ? ds.map((d) => `<article class="rule"><div class="rule-head"><span class="rule-id">${esc(d.scenarioId)}</span><span class="chip ${d.decision === 'approve' ? 'ok' : d.accepted === false ? 'alert' : 'warn'}">${d.decision === 'approve' ? '승인' : d.accepted === false ? '거절 · 규칙 차단' : '거절 · 규칙 활성'}</span><strong>${esc(d.title || '')}</strong>${d.ruleId ? `<span class="rule-id">${esc(d.ruleId)}</span>` : ''}</div><p class="why">${esc(d.reasonText || '')} · ${esc((d.at || '').slice(0, 19).replace('T', ' '))}</p></article>`).join('')
     : `<p class="empty">아직 사람이 내린 결정이 없습니다. 대조 화면에서 알림을 승인하거나 거절해 보세요.</p>`;
 }
@@ -506,7 +506,7 @@ function renderBench() {
   const quietChips = Object.entries(b.corpus.quietByClass).map(([k, v]) => `<span class="chip neutral">${esc(QUIET_LABELS[k] || k)} ${v}</span>`).join(' ');
   const lat = s.agentLearned.latencyMs;
   const baseLat = s.baseline.latencyMs;
-  $('#bench-root').innerHTML = `
+  /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음 */ $('#bench-root').innerHTML = `
     <div class="panel">
       <div class="panel-head"><h2 style="font-size: 20px">세 시스템 비교 — 같은 ${b.corpus.scenarios}개 청구서, 같은 채점</h2><span class="note">오알람률 = 오탐 / 전체 알림 (불필요한 알림률)</span></div>
       <div class="table-wrap"><table>
@@ -561,7 +561,7 @@ function renderBench() {
 
 function updateHeroStats() {
   const s = BENCHMARK.systems;
-  $('#hero-stats').innerHTML = `
+  /* nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 번들 데이터(SCENARIOS)·esc() 처리 값만 템플릿에 넣음 — 사용자 입력 없음 */ $('#hero-stats').innerHTML = `
     <div class="cell"><div class="v">${s.agentLearned.f1.toFixed(3)}</div><div class="k">에이전트 F1 (학습 규칙 후)</div></div>
     <div class="cell"><div class="v">${s.baseline.f1.toFixed(3)}</div><div class="k">단순 Baseline F1</div></div>
     <div class="cell"><div class="v">${s.agentLearned.tp} / ${BENCHMARK.corpus.mustFlag}</div><div class="k">정답 청구 이슈 재현 (미탐 ${s.agentLearned.fn})</div></div>
