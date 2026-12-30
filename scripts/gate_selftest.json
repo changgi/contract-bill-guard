@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙 — contract-bill-guard. 게이트는 단위 시험(node --test — 계약·청구서 대조 에이전트 — 단가·금액 차이·학습 규칙). '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리).",
+  "root": "..",
+  "timeout": 180,
+  "cases": [
+    {
+      "id": "clean-tests",
+      "why": "망가뜨리지 않은 상태에서 단위 시험 전체가 초록인가",
+      "mutations": [],
+      "gate": "node --test",
+      "expect": {
+        "exit": "zero"
+      },
+      "timeout": 180
+    },
+    {
+      "id": "path-traversal-guard-removed",
+      "why": "정적 파일 경로 탈출 403 가드를 빼면(저장소 밖 파일 읽기 허용 회귀) 단위 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "server/server.mjs",
+          "find": "  if (!file.startsWith(ROOT + sep)) return send(res, 403, 'forbidden', 'text/plain; charset=utf-8');",
+          "replace": "  if (false) return send(res, 403, 'forbidden', 'text/plain; charset=utf-8');"
+        }
+      ],
+      "gate": "node --test",
+      "expect": {
+        "exit": "nonzero"
+      },
+      "timeout": 180
+    },
+    {
+      "id": "learning-gate-always-pass",
+      "why": "거절 이유 학습 규칙의 회귀 관문(미탐 0 · 오탐 감소)을 항상 통과로 바꾸면(차단돼야 할 규칙 활성화) 단위 시험이 멈추는가",
+      "mutations": [
+        {
+          "file": "engine/policy.js",
+          "find": "  const passed = misses === 0 && fpAfter < fpBefore;",
+          "replace": "  const passed = true;"
+        }
+      ],
+      "gate": "node --test",
+      "expect": {
+        "exit": "nonzero"
+      },
+      "timeout": 180
+    },
+    {
+      "id": "runbook-quiet-downgraded",
+      "why": "런북의 조용히 통과(Q1) 규칙을 알림으로 바꾸면(런북 규칙표 회귀) 단위 시험이 멈추는가",
+      "mutations": [
+        {
+          "file": "engine/triage.js",
+          "find": "  { id: 'Q1', kind: 'quiet', ",
+          "replace": "  { id: 'Q1', kind: 'alert', "
+        }
+      ],
+      "gate": "node --test",
+      "expect": {
+        "exit": "nonzero"
+      },
+      "timeout": 180
+    }
+  ]
+}
